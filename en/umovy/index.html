@@ -472,5 +472,31 @@ if('IntersectionObserver' in window)new IntersectionObserver(e=>{vis=e[0].isInte
 document.addEventListener('visibilitychange',()=>{const r=cv.getBoundingClientRect();vis=!document.hidden&&r.bottom>0&&r.top<innerHeight;wake()});
 init();requestAnimationFrame(draw);addEventListener('resize',()=>{init();if(still)draw(0)});
 </script>
+<style>
+.tip{position:fixed;right:20px;bottom:94px;z-index:22;max-width:250px;background:#fff;color:#15120b;border-radius:14px;padding:12px 34px 12px 14px;font-size:14px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(8px) scale(.96);transform-origin:bottom right;transition:opacity .35s,transform .35s,visibility .35s;cursor:pointer}
+.tip.on{opacity:1;visibility:visible;transform:none}
+.tip:after{content:"";position:absolute;right:22px;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+.tip b{display:block;font-size:15px;margin-bottom:2px}
+.tip small{display:block;color:#5d6270;font-size:13px}
+.tip .tx{position:absolute;top:6px;right:8px;width:22px;height:22px;border:0;background:none;color:#9aa0ad;font-size:15px;line-height:22px;cursor:pointer;border-radius:50%;padding:0}
+.tip .tx:hover{background:#f0f0f0;color:#15120b}
+@media(max-width:600px){.tip{max-width:215px;bottom:90px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+<div class="tip" id="tip" role="status" hidden><button type="button" class="tx" id="tipx" aria-label="Close">&#10005;</button><span id="tipt"></span></div>
+<script>
+(function(){var K='st_tip_seen',d=document,tip=d.getElementById('tip'),fab=d.getElementById('fab');if(!tip||!fab)return;
+try{if(sessionStorage.getItem(K))return}catch(e){}
+var M={uk:['Маєте питання?','Напишіть маршрут і дату, порахуємо ціну'],ru:['Есть вопросы?','Напишите маршрут и дату, рассчитаем цену'],en:['Any questions?','Send us your route and date, we’ll quote a price']},m=M[d.documentElement.lang]||M.uk,t1,t2;
+d.getElementById('tipt').innerHTML='<b>'+m[0]+'</b><small>'+m[1]+'</small>';
+function seen(){try{sessionStorage.setItem(K,'1')}catch(e){}}
+function hide(){clearTimeout(t1);clearTimeout(t2);tip.classList.remove('on');setTimeout(function(){tip.hidden=true},400)}
+function off(){seen();hide()}
+d.getElementById('tipx').addEventListener('click',function(e){e.stopPropagation();off()});
+tip.addEventListener('click',function(e){e.stopPropagation();off();fab.click()});
+fab.addEventListener('click',off);
+t1=setTimeout(function(){var p=d.getElementById('pop');if(p&&p.classList.contains('on'))return;seen();tip.hidden=false;requestAnimationFrame(function(){tip.classList.add('on')});t2=setTimeout(hide,7000)},9000);
+})();
+</script>
 </body>
 </html>
