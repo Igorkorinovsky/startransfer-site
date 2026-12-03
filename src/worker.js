@@ -81,7 +81,7 @@ const OLD_SLUGS = {
 
 // Routes taken off the site go back to the routes list.
 const MOVED = {};
-const REMOVED = ['transfer-lviv-lublin', 'transfer-lviv-wroclaw', 'transfer-lviv-berlin', 'transfer-kyiv-lublin'];
+const REMOVED = ['transfer-lviv-lublin', 'transfer-lviv-wroclaw', 'transfer-lviv-berlin', 'transfer-kyiv-lublin', 'transfer-chelm-warsaw', 'transfer-warsaw-chelm'];
 
 function oldSlugRedirect(url) {
   const m = url.pathname.match(/^\/(ru\/|en\/)?(transfer-[a-z]+-[a-z]+)\/?(index\.html)?$/);
