@@ -4,6 +4,10 @@
 const CARS = ['Комфорт', 'Бізнес', 'Преміум', 'Мінівен', 'Не важливо'];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+// Production hosts. Any other host (preview branches *.workers.dev, local dev) is treated as test (UAT).
+const PROD_HOSTS = ['startransfers.com.ua', 'www.startransfers.com.ua'];
+const WORKERS_DEV_PROD = 'startransfer-site.korinovsky.workers.dev'; // mirror of prod -> redirect to the real domain
+const isProd = host => PROD_HOSTS.includes(host);
 const reply = (ok, status = 200) => new Response(JSON.stringify({ ok }), {
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
 });
@@ -32,7 +36,9 @@ async function booking(request, env) {
   if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return reply(false, 400);
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return reply(false, 500);
 
+  const host = new URL(request.url).hostname;
   const text =
+    (isProd(host) ? '' : '🧪 <b>UAT / ТЕСТ</b> (' + esc(host) + ')\n') +
     '🚗 <b>Нова заявка на трансфер</b>\n\n' +
     '👤 ' + esc(name) + '\n' +
     '📞 ' + esc(phone) + '\n' +
@@ -97,11 +103,20 @@ function oldSlugRedirect(url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // workers.dev copy of prod: send visitors and Google to the real domain (no duplicate site)
+    if (url.hostname === WORKERS_DEV_PROD) {
+      return Response.redirect('https://startransfers.com.ua' + url.pathname + url.search, 301);
+    }
     if (url.pathname === '/api/booking') {
       return request.method === 'POST' ? booking(request, env) : reply(false, 405);
     }
     const moved = oldSlugRedirect(url);
     if (moved) return moved;
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    if (isProd(url.hostname)) return res;
+    // test (UAT) copies must never get into Google
+    const out = new Response(res.body, res);
+    out.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return out;
   }
 };
