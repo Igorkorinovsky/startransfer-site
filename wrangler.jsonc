@@ -2,6 +2,7 @@
   "name": "startransfer-site",
   "main": "src/worker.js",
   "compatibility_date": "2025-10-01",
+  "previews": {},
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
